@@ -1,7 +1,84 @@
 #include <iostream>
 #include "Image_Class.h"
+#include <string>
+using namespace std;
+
+void BlackAndWhiteFilter(Image& inout_image)
+{
+
+	for (int i = 0; i < inout_image.width; ++i)
+	{
+		for (int j = 0; j < inout_image.height; ++j)
+		{
+			for (int k = 0; k < 3; ++k)
+			{
+				int R = inout_image(i, j, 0);
+				int G = inout_image(i, j, 1);
+				int B = inout_image(i, j, 2);
+				int AI = (R + G + B) / 3;
+
+				if (AI >= 100) {
+					inout_image(i, j, k) = 255;
+				}
+				else if (AI <= 128) {
+					inout_image(i, j, k) = 0;
+				}
+			}
+		}
+	}
+}
+void ImageLiningFilter(Image& inout_image) 
+{
+	for (int i = 0; i < inout_image.width; ++i)
+	{
+		for (int j = 0; j < inout_image.height; ++j)
+		{
+			for (int k = 0; k < 3; ++k)
+			{
+				int R = inout_image(i, j, 0);
+				int G = inout_image(i, j, 1);
+				int B = inout_image(i, j, 2);
+				int AI = (R + G + B) / 3;
+
+				if (AI >= 100) {
+					inout_image(i, j, k) = 255;
+				}
+				else if (AI <= 128) {
+					inout_image(i, j, k) = 0;
+				}
+			}
+		}
+	}
+}
 
 int main()
 {
+	string filename1, filename2;
+	int Filter;
 
+	cout << "Input the image to be edited: ";
+	getline(cin, filename1);
+
+	Image inout_image(filename1);
+
+	cout << "Choose from filters above: \n";
+	cout << "2. Black & White \n";
+	cout << "10. Image Lining \n";
+
+	cin >> Filter;
+	cin.ignore();
+
+	if (Filter == 2) {
+		BlackAndWhiteFilter(inout_image);
+	}
+	
+
+
+	cout << "Save your image by a new name with yor desired format: ";
+	getline(cin, filename2);
+	
+	inout_image.saveImage(filename2);
+	system(filename2.c_str());
+
+	return 0;
 }
