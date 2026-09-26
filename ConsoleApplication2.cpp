@@ -1,6 +1,8 @@
 #include <iostream>
 #include "Image_Class.h"
 #include <string>
+#include <cmath>
+
 using namespace std;
 
 void BlackAndWhiteFilter(Image& inout_image)
@@ -17,7 +19,7 @@ void BlackAndWhiteFilter(Image& inout_image)
 				int B = inout_image(i, j, 2);
 				int AI = (R + G + B) / 3;
 
-				if (AI >= 100) {
+				if (AI >= 127) {
 					inout_image(i, j, k) = 255;
 				}
 				else if (AI <= 128) {
@@ -56,24 +58,24 @@ void ImageLiningFilter(Image& inout_image)
 
 		for (int j = 0; j < inout_image.height - 1; ++j) {
 
-			for (int k = 0; k < 3; ++k) {
-
-				if (abs(inout_image(i, j, 0) - inout_image(i+1, j, 0)) > 50) {
+			if (abs(inout_image(i, j, 0) - inout_image(i + 1, j, 0)) > 50 || abs(inout_image(i, j, 0) - inout_image(i, j + 1, 0)) > 50) {
+				
+				for (int k = 0; k < 3; ++k) {
 					new_image(i, j, k) = 0;
 				}
-				
 			}
 		}
 	}
+	inout_image = new_image;
 }
 
-<<<<<<< HEAD
 
-
-=======
 void invertFilter(Image& img) {
+	
 	for (int i = 0; i < img.width; i++) {
+		
 		for (int j = 0; j < img.height; j++) {
+			
 			for (int k = 0; k < 3; k++) {
 				img(i, j, k) = 255 - img(i, j, k);
 
@@ -100,7 +102,34 @@ void brightness(Image& img, bool lighten) {
 
 	}
 }
->>>>>>> 7a79e7a96b4bf8264b0f9c2975c56a7b68befa37
+
+void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue) {
+	int newwidth = filename1.width + 2 * borderthickness;
+	int newheight = filename1.height + 2 * borderthickness;
+	int channel = filename1.channels;
+
+	Image framedimage(newwidth, newheight);
+	unsigned char framecolor[3] = { red, green, blue };
+
+	for (int i = 0; i < newwidth; i++) {
+		
+		for (int j = 0; j < newheight; j++) {
+			bool isborder = (i < borderthickness || i >= newwidth - borderthickness || j < borderthickness || j >= newheight - borderthickness);
+			
+			for (int k = 0; k < channel; k++) {
+				if (isborder) {
+					framedimage(i, j, k) = framecolor[min(k, 2)];
+				}
+				else {
+					int ogi = i - borderthickness;
+					int ogj = j - borderthickness;
+					framedimage(i, j, k) = filename1(ogi, ogj, k);
+				}
+			}
+		}
+	}
+	filename1 = framedimage;
+}
 
 int main()
 {
@@ -114,9 +143,10 @@ int main()
 
 	cout << "Choose from filters above: \n";
 	cout << "2. Black & White \n";
+	cout << "4. Border \n";
 	cout << "3. invert image \n";
-	cout << "7. brightness image \n";
-	cout << "10. Image Lining \n";
+	cout << "7. brightness \n";
+	cout << "10. Lining \n";
 	cout << "Enter your choice: ";
 
 	cin >> Filter;
@@ -125,13 +155,10 @@ int main()
 	if (Filter == 2) {
 		BlackAndWhiteFilter(inout_image);
 	}
-<<<<<<< HEAD
 	else if (Filter == 10) {
 		ImageLiningFilter(inout_image);
 	}
-	
 
-=======
 	else if (Filter == 3) {
 		invertFilter(inout_image);
 	}
@@ -139,7 +166,7 @@ int main()
 		int subchoice;
 		cout << "1.lighten\n2.darken\nchoose (1 or 2): ";
 		cin >> subchoice;
->>>>>>> 7a79e7a96b4bf8264b0f9c2975c56a7b68befa37
+		cin.ignore();
 
 		if (subchoice == 1)
 		{
@@ -150,11 +177,34 @@ int main()
 			brightness(inout_image, false);
 		}
 	}
+	else if (Filter == 4) {
+		int borderThickness;
+		int red = 0, green = 0, blue = 0;
+		int colorChoice;
+
+		cout << "\n=== Fram Settings ===\n";
+
+		cout << "Enter border thickness (in pixels 10, 20, ...): ";
+		cin >> borderThickness;
+
+		cout << "Choose border color: ";
+		cout << "Enter Red value (0-255): ";
+		cin >> red;
+		cout << "Enter Green value (0-255): ";
+		cin >> green;
+		cout << "Enter Blue value (0-255): ";
+		cin >> blue;
+		
+		cin.ignore();
+		addframe4(inout_image, borderThickness, red, green, blue);
+
+	}
+
 	cout << "Save your image by a new name with yor desired format: ";
-	cin >> filename2;
+	getline(cin, filename2);
 	
 	inout_image.saveImage(filename2);
-	system(filename2.c_str());
+	system(("start " + filename2).c_str());
 
 	return 0;
-    }
+}

@@ -42,7 +42,7 @@
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
     <ConfigurationType>Application</ConfigurationType>
     <UseDebugLibraries>true</UseDebugLibraries>
-    <PlatformToolset>v143</PlatformToolset>
+    <PlatformToolset>v145</PlatformToolset>
     <CharacterSet>Unicode</CharacterSet>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
@@ -151,11 +151,11 @@
     <Image Include="..\..\..\Desktop\Favorites\college\level2\A1_OOP\Shahd\pic_test\cute cows lazing by aesthetic lake in countryside.jpg" />
     <Image Include="..\..\..\Desktop\Favorites\college\level2\A1_OOP\Shahd\pic_test\download (21).jpg" />
     <Image Include="..\..\..\Desktop\Favorites\college\level2\A1_OOP\Shahd\pic_test\download (22).jpg" />
-    <Image Include="..\..\..\Desktop\Favorites\college\level2\A1_OOP\Shahd\pic_test\jinx .jpg" />
     <Image Include="download (24).png" />
     <Image Include="download (25).png" />
     <Image Include="E:\building.jpg" />
-    <Image Include="E:\luffy.jpg" />
+    <Image Include="luffy.jpg" />
+    <Image Include="mario.jpg" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
