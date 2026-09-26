@@ -1,1 +1,3 @@
-﻿  ConsoleApplication2.vcxproj -> C:\Users\Hp Z620\source\repos\ConsoleApplication2\x64\Debug\ConsoleApplication2.exe
+﻿  ConsoleApplication2.cpp
+C:\Users\Hp Z620\source\repos\ConsoleApplication2\ConsoleApplication2.cpp(219,7): warning C4101: 'colorChoice': unreferenced local variable
+  ConsoleApplication2.vcxproj -> C:\Users\Hp Z620\source\repos\ConsoleApplication2\x64\Debug\ConsoleApplication2.exe

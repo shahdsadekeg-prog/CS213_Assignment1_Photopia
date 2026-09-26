@@ -3,7 +3,7 @@
 #include <cmath>
 #include "Image_Class.h"
 
-            using namespace std;
+using namespace std;
 
            
             void applyGrayscale(Image& im) {
@@ -230,7 +230,7 @@ int main()
 		cin >> green;
 		cout << "Enter Blue value (0-255): ";
 		cin >> blue;
-		
+
 		cin.ignore();
 		addframe4(inout_image, borderThickness, red, green, blue);
 
@@ -238,9 +238,9 @@ int main()
 
 	cout << "Save your image by a new name with yor desired format: ";
 	getline(cin, filename2);
-	
+
 	inout_image.saveImage(filename2);
 	system(("start " + filename2).c_str());
 
 	return 0;
-    }
+}
