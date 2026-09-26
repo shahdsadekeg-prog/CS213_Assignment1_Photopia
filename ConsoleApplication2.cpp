@@ -1,9 +1,37 @@
 #include <iostream>
-#include "Image_Class.h"
 #include <string>
 #include <cmath>
+#include "Image_Class.h"
 
-using namespace std;
+            using namespace std;
+
+           
+            void applyGrayscale(Image& im) {
+                for (int i = 0; i < im.width; ++i) {
+                    for (int j = 0; j < im.height; ++j) {
+                        unsigned int avg = 0;
+                        for (int k = 0; k < 3; ++k) {
+                            avg += im(i, j, k);
+                        }
+                        avg /= 3;
+
+                        im(i, j, 0) = avg;
+                        im(i, j, 1) = avg;
+                        im(i, j, 2) = avg;
+                    }
+                }
+            } 
+
+            
+            void applyHFlip(Image& image) {
+                for (int i = 0; i < image.width / 2; ++i) {
+                    for (int j = 0; j < image.height; ++j) {
+                        for (int k = 0; k < 3; ++k) {
+                            swap(image(i, j, k), image(image.width - 1 - i, j, k));
+                        }
+                    }
+                }
+            }
 
 void BlackAndWhiteFilter(Image& inout_image)
 {
@@ -142,9 +170,11 @@ int main()
 	Image inout_image(filename1);
 
 	cout << "Choose from filters above: \n";
+	cout << "1. Grayscale \n";
 	cout << "2. Black & White \n";
-	cout << "4. Border \n";
 	cout << "3. invert image \n";
+	cout << "4. Border \n";
+	cout << "5. Flip \n";
 	cout << "7. brightness \n";
 	cout << "10. Lining \n";
 	cout << "Enter your choice: ";
@@ -161,6 +191,12 @@ int main()
 
 	else if (Filter == 3) {
 		invertFilter(inout_image);
+	}
+	else if (Filter == 5) {
+		applyHFlip(inout_image);
+	}
+	else if (Filter == 1) {
+		applyGrayscale(inout_image);
 	}
 	else if (Filter == 7) {
 		int subchoice;
@@ -207,4 +243,4 @@ int main()
 	system(("start " + filename2).c_str());
 
 	return 0;
-}
+    }
