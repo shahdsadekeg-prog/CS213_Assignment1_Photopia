@@ -27,29 +27,48 @@ void BlackAndWhiteFilter(Image& inout_image)
 		}
 	}
 }
-void ImageLiningFilter(Image& inout_image) 
+void ImageLiningFilter(Image& inout_image)
 {
-	for (int i = 0; i < inout_image.width; ++i)
-	{
-		for (int j = 0; j < inout_image.height; ++j)
-		{
-			for (int k = 0; k < 3; ++k)
-			{
+	Image new_image(inout_image.width, inout_image.height);
+
+	for (int i = 0; i < inout_image.width; ++i) {
+
+		for (int j = 0; j < inout_image.height; ++j) {
+			unsigned  int avg = 0;
+
+			for (int k = 0; k < 3; ++k) {
+
 				int R = inout_image(i, j, 0);
 				int G = inout_image(i, j, 1);
 				int B = inout_image(i, j, 2);
 				int AI = (R + G + B) / 3;
 
-				if (AI >= 100) {
-					inout_image(i, j, k) = 255;
+				inout_image(i, j, 0) = AI;
+				inout_image(i, j, 1) = AI;
+				inout_image(i, j, 2) = AI;
+
+
+				new_image(i, j, k) = 255;
+			}
+		}
+	}
+	for (int i = 0; i < inout_image.width - 1; ++i) {
+
+		for (int j = 0; j < inout_image.height - 1; ++j) {
+
+			for (int k = 0; k < 3; ++k) {
+
+				if (abs(inout_image(i, j, 0) - inout_image(i+1, j, 0)) > 50) {
+					new_image(i, j, k) = 0;
 				}
-				else if (AI <= 128) {
-					inout_image(i, j, k) = 0;
-				}
+				
 			}
 		}
 	}
 }
+
+
+
 
 int main()
 {
@@ -70,6 +89,9 @@ int main()
 
 	if (Filter == 2) {
 		BlackAndWhiteFilter(inout_image);
+	}
+	else if (Filter == 10) {
+		ImageLiningFilter(inout_image);
 	}
 	
 
