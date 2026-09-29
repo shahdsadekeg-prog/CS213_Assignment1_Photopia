@@ -139,7 +139,7 @@
     </Manifest>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <ClCompile Include="ConsoleApplication2.cpp" />
+    <ClCompile Include="CS213_A1_Part1_%28S11, S12%29_20250323_20250291_20250733_20250465.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Image_Class.h" />

@@ -15,7 +15,7 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
-    <ClCompile Include="ConsoleApplication2.cpp">
+    <ClCompile Include="CS213_A1_Part1_%28S11, S12%29_20250323_20250291_20250733_20250465.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
   </ItemGroup>
@@ -31,9 +31,6 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
-    <Image Include="..\..\..\Desktop\Favorites\college\level2\A1_OOP\Shahd\pic_test\jinx .jpg">
-      <Filter>Header Files</Filter>
-    </Image>
     <Image Include="..\..\..\Desktop\Favorites\college\level2\A1_OOP\Shahd\pic_test\Anime wallpaper.jpg">
       <Filter>Header Files</Filter>
     </Image>
@@ -46,9 +43,6 @@
     <Image Include="..\..\..\Desktop\Favorites\college\level2\A1_OOP\Shahd\pic_test\download (22).jpg">
       <Filter>Header Files</Filter>
     </Image>
-    <Image Include="E:\luffy.jpg">
-      <Filter>Header Files</Filter>
-    </Image>
     <Image Include="E:\building.jpg">
       <Filter>Header Files</Filter>
     </Image>
@@ -57,6 +51,12 @@
     </Image>
     <Image Include="download (24).png">
       <Filter>Header Files</Filter>
+    </Image>
+    <Image Include="luffy.jpg">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="mario.jpg">
+      <Filter>Resource Files</Filter>
     </Image>
   </ItemGroup>
 </Project>
