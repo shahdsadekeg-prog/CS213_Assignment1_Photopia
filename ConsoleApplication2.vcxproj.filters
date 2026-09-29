@@ -58,5 +58,8 @@
     <Image Include="mario.jpg">
       <Filter>Resource Files</Filter>
     </Image>
+    <Image Include="download %2826%29.jpg">
+      <Filter>Header Files</Filter>
+    </Image>
   </ItemGroup>
 </Project>
