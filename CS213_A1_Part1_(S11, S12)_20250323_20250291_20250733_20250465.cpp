@@ -62,14 +62,19 @@ using namespace std;
 
             
             void applyFlipVH(Image& image, bool horizontal) {
+				if (horizontal) {
                 for (int i = 0; i < image.width / 2; ++i) {
-                    for (int j = 0; j < image.height; ++j) {
-                        for (int k = 0; k < 3; ++k) {
-							
-							if (horizontal) {
-								swap(image(i, j, k), image(image.width - 1 - i, j, k));
-							}
-							else {
+					for (int j = 0; j < image.height; ++j) {
+						for (int k = 0; k < 3; ++k) {
+							swap(image(i, j, k), image(image.width - 1 - i, j, k));
+						}
+					}
+				}
+			}
+				else {
+					for (int i = 0; i < image.width; ++i) {
+						for (int j = 0; j < image.height / 2; ++j) {
+							for (int k = 0; k < 3; ++k) {
 								swap(image(i, j, k), image(i, image.height - 1 - j, k));
 							}
                         }
@@ -176,24 +181,84 @@ void brightness(Image& img, bool lighten) {
 	}
 }
 
-void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue) {
+/*void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, int borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
 	int newwidth = filename1.width + 2 * borderthickness;
 	int newheight = filename1.height + 2 * borderthickness;
 	int channel = filename1.channels;
 
 	Image framedimage(newwidth, newheight);
 	unsigned char framecolor[3] = { red, green, blue };
-
+	unsigned char framecolor2[3] = { red2, green2, blue2 };
+	int innerthickness = borderthickness / 3;
+	if (innerthickness < 3) innerthickness = 3;
 	for (int i = 0; i < newwidth; i++) {
-		
 		for (int j = 0; j < newheight; j++) {
 			bool isborder = (i < borderthickness || i >= newwidth - borderthickness || j < borderthickness || j >= newheight - borderthickness);
-			
+
 			for (int k = 0; k < channel; k++) {
 				if (isborder) {
-					framedimage(i, j, k) = framecolor[min(k, 2)];
+					if (borderstyle == 2) {
+						bool isinner = (i >= borderthickness - innerthickness && i < newwidth - borderthickness + innerthickness) && 
+							(j >= borderthickness - innerthickness && j < newheight - borderthickness + innerthickness);
+
+						if (isinner) {
+
+							framedimage(i, j, k) = framecolor2[min(k, 2)];
+						}
+						else {
+							framedimage(i, j, k) = framecolor[min(k, 2)];
+						}
+					}
+					else {
+						int ogi = i - borderthickness;
+						int ogj = j - borderthickness;
+						framedimage(i, j, k) = filename1(ogi, ogj, k);
+					}
+				}
+			}
+		}
+	filename1 = framedimage;
+}*/
+void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, int borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
+	int newwidth = filename1.width + 2 * borderthickness;
+	int newheight = filename1.height + 2 * borderthickness;
+	int channel = filename1.channels;
+
+	Image framedimage(newwidth, newheight);
+	unsigned char framecolor[3] = { red, green, blue };
+	unsigned char framecolor2[3] = { red2, green2, blue2 };
+
+	int innerthickness = borderthickness / 3;
+	if (innerthickness < 3) innerthickness = 3;
+
+	for (int i = 0; i < newwidth; i++) {
+		for (int j = 0; j < newheight; j++) {
+
+			// فحص هل البكسل الحالي في منطقة الإطار
+			bool isborder = (i < borderthickness || i >= newwidth - borderthickness ||
+				j < borderthickness || j >= newheight - borderthickness);
+
+			for (int k = 0; k < channel; k++) {
+				if (isborder) {
+					if (borderstyle == 2) {
+						// إطار مزدوج Double Border
+						bool isinner = (i >= borderthickness - innerthickness && i < newwidth - borderthickness + innerthickness) &&
+							(j >= borderthickness - innerthickness && j < newheight - borderthickness + innerthickness);
+
+						if (isinner) {
+							framedimage(i, j, k) = framecolor2[k % 3]; // لون الإطار الداخلي
+						}
+						else {
+							framedimage(i, j, k) = framecolor[k % 3];  // لون الإطار الخارجي
+						}
+					}
+					else {
+						// إطار بسيط Simple Border
+						framedimage(i, j, k) = framecolor[k % 3];
+					}
 				}
 				else {
+					// هنا بينقل الصورة الأصلية في المنتصف
 					int ogi = i - borderthickness;
 					int ogj = j - borderthickness;
 					framedimage(i, j, k) = filename1(ogi, ogj, k);
@@ -402,15 +467,21 @@ void Menu() {
 		else if (Filter == "4")
 		{
 			int borderThickness;
+			int borderStyle;
 			int red = 0, green = 0, blue = 0;
-			int colorChoice;
+			int red2 = 0, green2 = 0, blue2 = 0;
+		
 
 			cout << "\n=== Fram Settings ===\n";
+			cout << "1. Simple Border \n";
+			cout << "2.Double Border\n";
+			cout << "Enter your choice(1 or 2): ";
+			cin >> borderStyle;
 
 			cout << "Enter border thickness (in pixels 10, 20, ...): ";
 			cin >> borderThickness;
 
-			cout << "Choose border color: ";
+			cout << "\nChoose border color:\n ";
 			cout << "Enter Red value (0-255): ";
 			cin >> red;
 			cout << "Enter Green value (0-255): ";
@@ -418,9 +489,18 @@ void Menu() {
 			cout << "Enter Blue value (0-255): ";
 			cin >> blue;
 
-			cin.ignore();
-			addframe4(inout_image, borderThickness, red, green, blue);
+			if (borderStyle == 2) {
+				cout << "\nChoose inner border color:\n ";
+				cout << "Enter Red value (0-255): ";
+				cin >> red2;
+				cout << "Enter Green value (0-255): ";
+				cin >> green2;
+				cout << "Enter Blue value (0-255): ";
+				cin >> blue2;
+			}
 
+			cin.ignore();
+			addframe4(inout_image, borderThickness, red, green, blue, borderStyle, red2, green2, blue2);
 		}
 		else if (Filter == "8")
 		{

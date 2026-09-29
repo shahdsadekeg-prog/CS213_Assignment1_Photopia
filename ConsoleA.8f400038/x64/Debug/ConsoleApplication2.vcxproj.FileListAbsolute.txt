@@ -1,1 +1,2 @@
 C:\Users\Hp Z620\source\repos\ConsoleApplication2\ConsoleA.8f400038\x64\Debug\ConsoleApplication2.exe
+C:\Users\dell\source\repos\CS213_Assignment1_Photopia\ConsoleA.8f400038\x64\Debug\ConsoleApplication2.exe

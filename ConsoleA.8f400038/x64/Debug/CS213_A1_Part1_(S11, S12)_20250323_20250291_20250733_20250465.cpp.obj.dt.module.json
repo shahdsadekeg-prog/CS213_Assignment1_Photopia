@@ -1,0 +1,14 @@
+{
+    "version": 1,
+    "revision": 0,
+    "rules": [
+        {
+            "primary-output": "ConsoleA.8f400038\\x64\\Debug\\CS213_A1_Part1_(S11, S12)_20250323_20250291_20250733_20250465.obj",
+            "outputs": [
+                "ConsoleA.8f400038\\x64\\Debug\\CS213_A1_Part1_(S11, S12)_20250323_20250291_20250733_20250465.cpp.obj.dt.module.json",
+                "ConsoleA.8f400038\\x64\\Debug\\CS213_A1_Part1_(S11, S12)_20250323_20250291_20250733_20250465.cpp.obj.dt.d.json"
+            ],
+            "requires": []
+        }
+    ]
+}
