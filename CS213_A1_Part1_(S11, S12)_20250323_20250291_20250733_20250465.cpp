@@ -181,44 +181,6 @@ void brightness(Image& img, bool lighten) {
 	}
 }
 
-/*void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, int borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
-	int newwidth = filename1.width + 2 * borderthickness;
-	int newheight = filename1.height + 2 * borderthickness;
-	int channel = filename1.channels;
-
-	Image framedimage(newwidth, newheight);
-	unsigned char framecolor[3] = { red, green, blue };
-	unsigned char framecolor2[3] = { red2, green2, blue2 };
-	int innerthickness = borderthickness / 3;
-	if (innerthickness < 3) innerthickness = 3;
-	for (int i = 0; i < newwidth; i++) {
-		for (int j = 0; j < newheight; j++) {
-			bool isborder = (i < borderthickness || i >= newwidth - borderthickness || j < borderthickness || j >= newheight - borderthickness);
-
-			for (int k = 0; k < channel; k++) {
-				if (isborder) {
-					if (borderstyle == 2) {
-						bool isinner = (i >= borderthickness - innerthickness && i < newwidth - borderthickness + innerthickness) && 
-							(j >= borderthickness - innerthickness && j < newheight - borderthickness + innerthickness);
-
-						if (isinner) {
-
-							framedimage(i, j, k) = framecolor2[min(k, 2)];
-						}
-						else {
-							framedimage(i, j, k) = framecolor[min(k, 2)];
-						}
-					}
-					else {
-						int ogi = i - borderthickness;
-						int ogj = j - borderthickness;
-						framedimage(i, j, k) = filename1(ogi, ogj, k);
-					}
-				}
-			}
-		}
-	filename1 = framedimage;
-}*/
 void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, char borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
 	int newwidth = filename1.width + 2 * borderthickness;
 	int newheight = filename1.height + 2 * borderthickness;
