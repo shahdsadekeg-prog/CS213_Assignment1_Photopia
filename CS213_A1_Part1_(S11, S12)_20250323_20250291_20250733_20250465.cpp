@@ -219,7 +219,7 @@ void brightness(Image& img, bool lighten) {
 		}
 	filename1 = framedimage;
 }*/
-void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, int borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
+void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, char borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
 	int newwidth = filename1.width + 2 * borderthickness;
 	int newheight = filename1.height + 2 * borderthickness;
 	int channel = filename1.channels;
@@ -234,31 +234,27 @@ void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigne
 	for (int i = 0; i < newwidth; i++) {
 		for (int j = 0; j < newheight; j++) {
 
-			// فحص هل البكسل الحالي في منطقة الإطار
 			bool isborder = (i < borderthickness || i >= newwidth - borderthickness ||
 				j < borderthickness || j >= newheight - borderthickness);
 
 			for (int k = 0; k < channel; k++) {
 				if (isborder) {
-					if (borderstyle == 2) {
-						// إطار مزدوج Double Border
+					if (borderstyle == 'b') {
 						bool isinner = (i >= borderthickness - innerthickness && i < newwidth - borderthickness + innerthickness) &&
 							(j >= borderthickness - innerthickness && j < newheight - borderthickness + innerthickness);
 
 						if (isinner) {
-							framedimage(i, j, k) = framecolor2[k % 3]; // لون الإطار الداخلي
+							framedimage(i, j, k) = framecolor2[k % 3];
 						}
 						else {
-							framedimage(i, j, k) = framecolor[k % 3];  // لون الإطار الخارجي
+							framedimage(i, j, k) = framecolor[k % 3]; 
 						}
 					}
 					else {
-						// إطار بسيط Simple Border
 						framedimage(i, j, k) = framecolor[k % 3];
 					}
 				}
 				else {
-					// هنا بينقل الصورة الأصلية في المنتصف
 					int ogi = i - borderthickness;
 					int ogj = j - borderthickness;
 					framedimage(i, j, k) = filename1(ogi, ogj, k);
@@ -314,7 +310,7 @@ Image upload() {
 				break;
 			}
 		}
-		catch (const invalid_argument &e)
+		catch (const invalid_argument&)
 		{
 			cout << "Please check the filename or extension and try again." << '\n';
 		}
@@ -325,39 +321,50 @@ Image upload() {
 void save(Image& inout_image) {
 	char choice;
 
-	cout << "a.Overwrite the existing image?\nb.Save as a new image?: ";
-	cin >> choice;
-	cin.ignore();
+	while (true) {
+		cout << "\na. Overwrite the existing image?\nb. Save as a new image?: ";
+		cin >> choice;
+		cin.ignore();
 
-	if (choice == 'a') {
-		inout_image.saveImage(currentName);
-		cout << "Your Image had Replaced the Original Successfully!\n";
-		system(("start " + currentName).c_str());
-	}
-	else if (choice == 'b') {
-		cout << "Enter the NewImageName.extinsion (.png , .bmp , .jpg , .jpeg , .tga ): ";
-		string newName;
+		try {
 
-		while (true) {
-			getline(cin, newName);
-			try
-			{
-				if (inout_image.saveImage(newName)) {
-					currentName = newName;
-					cout << "Your Image had been Saved Successfully!\n";
-					system(("start " + currentName).c_str());
-					break;
-				}
+			if (choice != 'a' && choice != 'b' && choice != 'A' && choice != 'B') {
+				throw invalid_argument("Invalid choice! Please choose 'a' or 'b'.");
 			}
-			catch (const invalid_argument &e)
-			{
-				cout << "Failed to Save Your Image...\nPlease Enter the filename correctly." << '\n';
+
+			if (choice == 'a' || choice == 'A') {
+				inout_image.saveImage(currentName);
+				cout << "\nYour Image has Replaced the Original Successfully!\n";
+				system(("start " + currentName).c_str());
+				break; 
+			}
+			else if (choice == 'b' || choice == 'B') {
+				cout << "Enter the NewImageName.extension (.png, .bmp, .jpg, .jpeg, .tga): ";
+				string newName;
+
+				while (true) {
+					getline(cin, newName);
+					try
+					{
+						if (inout_image.saveImage(newName)) {
+							currentName = newName;
+							cout << "\nYour Image has been Saved Successfully!\n";
+							system(("start " + currentName).c_str());
+							break;
+						}
+					}
+					catch (const invalid_argument&)
+					{
+						cout << "Failed to Save Your Image...\nPlease enter the filename correctly: ";
+					}
+				}
+				break;
 			}
 		}
-
+		catch (const invalid_argument&) {
+			cout << "Invalid choice. Please enter 'a' or 'b' only.\n";
+		}
 	}
-
-		
 }
 
 void Menu() {
@@ -367,160 +374,297 @@ void Menu() {
 	bool image_uploaded;
 	bool Exit = false;
 	bool Save = false;
+	bool filter_applied = false; 
 
 	do
 	{
-		
 		cout << "\n=====================================\n";
 		cout << "         PHOTOPIA MAIN MENU          \n";
 		cout << "=====================================\n";
 		cout << "Choose from filters below: \n";
 		cout << "1. Grayscale \n";
 		cout << "2. Black & White \n";
-		cout << "3. invert image \n";
+		cout << "3. Invert image \n";
 		cout << "4. Border \n";
 		cout << "5. Flip \n";
-		cout << "7. brightness \n";
+		cout << "7. Brightness \n";
 		cout << "8. Resize \n";
 		cout << "10. Lining \n";
-		cout << "-------------------------------------\n";
-		cout << "\n0 ** Save current changes & Continue editing **\n";
-		cout << "\n0.1 ** Save Changes & Exit **\n";
-		cout << "\n0.2 ** Exit WITHOUT saving **\n";
+
+
+		if (filter_applied) {
+			cout << "-------------------------------------\n";
+			cout << " Type '+' to Upload a new file...\n";
+
+		}
 		cout << "=====================================\n";
-		cout << "Enter your choice: ";
 
-		cin >> Filter;
-		cin.ignore();
-		
-		if (Filter == "0")
+		while (true)
 		{
-			save(inout_image);
-		}
-		else if (Filter == "0.1") {
-			save(inout_image);
-			cout << "\nExiting Photopia... Goodbye!\n";
-			Exit = true;
-		}
-		else if (Filter == "0.2") {
-			cout << "\nExiting without saving changes... Goodbye!\n";
-			Exit = true;
-		}
-		else if (Filter == "2")
-		{
-			BlackAndWhiteFilter(inout_image);
-		}
-		else if (Filter == "10")
-		{
-			ImageLiningFilter(inout_image);
-		}
-
-		else if (Filter == "3")
-		{
-			invertFilter(inout_image);
-		}
-		else if (Filter == "5")
-		{
-			char subchoice;
-
-			cout << "\n=== Flip Settings ===\n";
-
-			cout << "a.Horizontal Flip\nb.Vertical Flip?: ";
-			cin >> subchoice;
+			cout << "Enter your choice: ";
+			cin >> Filter;
 			cin.ignore();
 
-			if (subchoice == 'a')
+
+			try
 			{
-				applyFlipVH(inout_image, true);
+
+				if (!filter_applied && Filter == "+") {
+					throw invalid_argument("Invalid option! You are already on a new image.");
+				}
+
+				if (Filter != "0" && Filter != "0.1" && Filter != "0.2" &&
+					Filter != "1" && Filter != "2" && Filter != "3" &&
+					Filter != "4" && Filter != "5" && Filter != "7" &&
+					Filter != "8" && Filter != "10" && Filter != "+")
+				{
+
+					throw invalid_argument("Invalid option! The input does not exist.");
+				}
+				if (Filter == "+") {
+
+					cout << "\n--- Uploading New Image ---\n";
+					inout_image = upload();
+					filter_applied = false;
+					break;
+				}
+
+				if (Filter == "0")
+				{
+					save(inout_image);
+				}
+				else if (Filter == "0.1") {
+					save(inout_image);
+					cout << "\nExiting Photopia... Goodbye!\n";
+					Exit = true;
+				}
+				else if (Filter == "0.2") {
+					cout << "\nExiting without saving changes... Goodbye!\n";
+					Exit = true;
+				}
+				else if (Filter == "2")
+				{
+					BlackAndWhiteFilter(inout_image);
+					cout << "\n-> Black & White filter has been applied successfully!\n";
+					filter_applied = true;
+				}
+				else if (Filter == "10")
+				{
+					ImageLiningFilter(inout_image);
+					cout << "\n-> Image Lining filter has been applied successfully!\n";
+					filter_applied = true;
+				}
+
+				else if (Filter == "3")
+				{
+					invertFilter(inout_image);
+					cout << "\n-> Image Invert filter has been applied successfully!\n";
+					filter_applied = true;
+				}
+				else if (Filter == "5")
+				{
+					char subchoice;
+
+					cout << "\n=== Flip Settings ===\n";
+					while (true) {
+						cout << "a. Horizontal?\nOr\nb. Vertical? : ";
+						cin >> subchoice;
+						cin.ignore();
+
+						try {
+							if (subchoice != 'a' && subchoice != 'b') {
+								throw invalid_argument("Invalid choice! Please choose 'a' or 'b'.");
+							}
+
+							if (subchoice == 'a')
+							{
+								applyFlipVH(inout_image, true);
+								cout << "\n-> Horizontal Flip has been applied successfully!\n";
+								filter_applied = true;
+							}
+							else if (subchoice == 'b')
+							{
+								applyFlipVH(inout_image, false);
+								cout << "\n-> Vertical Flip has been applied successfully!\n";
+								filter_applied = true;
+							}
+							break;
+						}
+						catch (const invalid_argument&) {
+							cout << "Choice not found. Please try again:\n\n";
+						}
+					}
+				}
+				else if (Filter == "1")
+				{
+					applyGrayscale(inout_image);
+					cout << "\n-> Grayscale filter has been applied successfully!\n";
+					filter_applied = true;
+				}
+
+				else if (Filter == "7")
+				{
+
+					char subchoice;
+
+					cout << "\n=== Brightness Settings ===\n";
+
+					while (true) {
+						cout << "a. Lighten?\nOr\nb. Darken? : ";
+						cin >> subchoice;
+						cin.ignore();
+
+						try {
+							if (subchoice != 'a' && subchoice != 'b') {
+								throw invalid_argument("Invalid choice! Please choose 'a' or 'b'.");
+							}
+
+							if (subchoice == 'a')
+							{
+								brightness(inout_image, true);
+								cout << "\n-> Your Image has been Lightened successfully!\n";
+								filter_applied = true;
+							}
+							else if (subchoice == 'b')
+							{
+								brightness(inout_image, false);
+								cout << "\n-> Your Image has been Darkened successfully!\n";
+								filter_applied = true;
+							}
+							break;
+						}
+						catch (const invalid_argument&) {
+							cout << "Choice not found. Please try again:\n\n";
+						}
+					}
+				}
+				else if (Filter == "4")
+				{
+					int borderThickness;
+					char borderStyle;
+					int red = 0, green = 0, blue = 0;
+					int red2 = 0, green2 = 0, blue2 = 0;
+
+
+					cout << "\n=== Frame Settings ===\n";
+					while (true) {
+						cout << "a. Simple?\nOr\nb. Double? : ";
+						cin >> borderStyle;
+
+						try {
+							if (borderStyle != 'a' && borderStyle != 'b') {
+								throw invalid_argument("Invalid choice! Please choose 'a' or 'b'.");
+							}
+							break;
+						}
+						catch (const invalid_argument&) {
+							cout << "Choice not found. Please try again:\n\n";
+						}
+					}
+
+					cout << "Enter border thickness (in pixels 10, 20, ...): ";
+					cin >> borderThickness;
+
+					cout << "\nChoose border color:\n";
+					cout << "Enter Red value (0-255): ";
+					cin >> red;
+					cout << "Enter Green value (0-255): ";
+					cin >> green;
+					cout << "Enter Blue value (0-255): ";
+					cin >> blue;
+
+					if (borderStyle == 'b') {
+						cout << "\nChoose inner border color:\n";
+						cout << "Enter Red value (0-255): ";
+						cin >> red2;
+						cout << "Enter Green value (0-255): ";
+						cin >> green2;
+						cout << "Enter Blue value (0-255): ";
+						cin >> blue2;
+					}
+
+					cin.ignore();
+					addframe4(inout_image, borderThickness, red, green, blue, borderStyle, red2, green2, blue2);
+					cout << "\n-> Frame added successfully!\n";
+					filter_applied = true;
+				}
+				else if (Filter == "8")
+				{
+
+					int newwidth, newheight;
+
+					cout << "\n=== Resize Settings ===\n";
+
+					cout << "Original Image Size: " << inout_image.width << " x " << inout_image.height << "\n";
+					cout << "Enter the new width: ";
+					cin >> newwidth;
+
+					cout << "Enter the new height: ";
+					cin >> newheight;
+
+					cin.ignore();
+
+					resize(inout_image, newwidth, newheight);
+					cout << "\n-> Your Image has been Resized successfully!\n";
+					filter_applied = true;
+				}
+				break;
+			
 			}
-			else if (subchoice == 'b')
+			catch (const invalid_argument&)
 			{
-				applyFlipVH(inout_image, false);
+				cout << "Choice not found.Please try again: " << '\n';
 			}
-
 		}
-		else if (Filter == "1")
+		if (Filter == "+") continue;
+
+		string saveChoice;
+		cout << "\n=====================================\n";
+		cout << "          SAVE & EXIT MENU           \n";
+		cout << "=====================================\n";
+		cout << "0.   ** Save current changes & Continue editing **\n";
+		cout << "0.1. ** Save Changes & Exit **\n";
+		cout << "0.2. ** Exit WITHOUT saving **\n";
+		cout << "=====================================\n";
+
+		while (true)
 		{
-			applyGrayscale(inout_image);
-		}
-
-		else if (Filter == "7")
-		{
-
-			char subchoice;
-
-			cout << "\n=== Brightness Settings ===\n";
-
-			cout << "a.lighten?\nb.darken?: ";
-			cin >> subchoice;
+			cout << "Enter your choice: ";
+			cin >> saveChoice;
 			cin.ignore();
 
-			if (subchoice == 'a')
+			try
 			{
-				brightness(inout_image, true);
+				if (saveChoice != "0" && saveChoice != "0.1" && saveChoice != "0.2") {
+					throw invalid_argument("Invalid option!");
+				}
+
+				if (saveChoice == "0")
+				{
+					save(inout_image); 
+					cout << "\n-> Your progress has been verified & saved successfully!\n";
+					cout << "-> Returning to main filter menu...\n";
+					break; 
+				}
+				else if (saveChoice == "0.1")
+				{
+					save(inout_image);
+					cout << "\nExiting Photopia... Goodbye!\n";
+					Exit = true;
+					break;
+				}
+				else if (saveChoice == "0.2")
+				{
+					cout << "\nExiting without saving changes... Goodbye!\n";
+					Exit = true;
+					break;
+				}
 			}
-			else if (subchoice == 'b')
+			catch (const invalid_argument&)
 			{
-				brightness(inout_image, false);
+				cout << "Choice not found. Please try again: \n";
 			}
 		}
-		else if (Filter == "4")
-		{
-			int borderThickness;
-			int borderStyle;
-			int red = 0, green = 0, blue = 0;
-			int red2 = 0, green2 = 0, blue2 = 0;
-		
-
-			cout << "\n=== Fram Settings ===\n";
-			cout << "1. Simple Border \n";
-			cout << "2.Double Border\n";
-			cout << "Enter your choice(1 or 2): ";
-			cin >> borderStyle;
-
-			cout << "Enter border thickness (in pixels 10, 20, ...): ";
-			cin >> borderThickness;
-
-			cout << "\nChoose border color:\n ";
-			cout << "Enter Red value (0-255): ";
-			cin >> red;
-			cout << "Enter Green value (0-255): ";
-			cin >> green;
-			cout << "Enter Blue value (0-255): ";
-			cin >> blue;
-
-			if (borderStyle == 2) {
-				cout << "\nChoose inner border color:\n ";
-				cout << "Enter Red value (0-255): ";
-				cin >> red2;
-				cout << "Enter Green value (0-255): ";
-				cin >> green2;
-				cout << "Enter Blue value (0-255): ";
-				cin >> blue2;
-			}
-
-			cin.ignore();
-			addframe4(inout_image, borderThickness, red, green, blue, borderStyle, red2, green2, blue2);
-		}
-		else if (Filter == "8")
-		{
-
-			int newwidth, newheight;
-
-			cout << "\n=== Resize Settings ===\n";
-
-			cout << "Original Image Size: " << inout_image.width << " x " << inout_image.height << "\n";
-			cout << "Enter the new width: ";
-			cin >> newwidth;
-
-			cout << "Enter the new height: ";
-			cin >> newheight;
-
-			cin.ignore();
-
-			resize(inout_image, newwidth, newheight);
-		}
-
 	}
 	while (Exit == false);
 
