@@ -1,7 +1,7 @@
 {
     "Version": "1.2",
     "Data": {
-        "Source": "c:\\users\\dell\\source\\repos\\cs213_assignment1_photopia\\cs213_a1_part1_(s11, s12)_20250323_20250291_20250733_20250465.cpp",
+        "Source": "c:\\users\\compuline\\source\\repos\\main\\cs213_assignment1_photopia\\cs213_a1_part1_(s11, s12)_20250323_20250291_20250733_20250465.cpp",
         "ProvidedModule": "",
         "Includes": [
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\iostream",
@@ -134,12 +134,12 @@
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\__msvc_int128.hpp",
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\__msvc_bit_utils.hpp",
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\__msvc_minmax.hpp",
-            "c:\\users\\dell\\source\\repos\\cs213_assignment1_photopia\\image_class.h",
-            "c:\\users\\dell\\source\\repos\\cs213_assignment1_photopia\\stb_image.h",
+            "c:\\users\\compuline\\source\\repos\\main\\cs213_assignment1_photopia\\image_class.h",
+            "c:\\users\\compuline\\source\\repos\\main\\cs213_assignment1_photopia\\stb_image.h",
             "c:\\program files\\microsoft visual studio\\18\\community\\vc\\tools\\msvc\\14.51.36231\\include\\stdarg.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\assert.h",
-            "c:\\users\\dell\\source\\repos\\cs213_assignment1_photopia\\stb_image_write.h",
+            "c:\\users\\compuline\\source\\repos\\main\\cs213_assignment1_photopia\\stb_image_write.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\math.h",
             "c:\\program files (x86)\\windows kits\\10\\include\\10.0.26100.0\\ucrt\\assert.h"
         ],
