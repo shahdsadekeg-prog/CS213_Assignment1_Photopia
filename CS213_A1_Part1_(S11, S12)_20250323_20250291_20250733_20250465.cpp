@@ -1,10 +1,11 @@
-
 /*
 Photopia/ an Image processing Assignment
 
 repo link :https://github.com/shahdsadekeg-prog/CS213_Assignment1_Photopia.git
 
-Team Detailes:
+Team Details:
+
+SECTION: S11, S12
 
 Name/ Yasmin Mohamed,  ID/20250733
 
@@ -15,7 +16,7 @@ filter 8 Resize Image
 Name/ Salma Mohamed,  ID/20250291
 
 filter 1 Grayscale
-filter 5 Horizontal & Vertical flip
+filter 5 Horizontal & Vertical flip
 
 
 Name/ Fatma Wael,  ID/20250465
@@ -43,44 +44,44 @@ filter 10 Detect Image Edges
 
 using namespace std;
 
-           
-            void applyGrayscale(Image& im) {
-                for (int i = 0; i < im.width; ++i) {
-                    for (int j = 0; j < im.height; ++j) {
-                        unsigned int avg = 0;
-                        for (int k = 0; k < 3; ++k) {
-                            avg += im(i, j, k);
-                        }
-                        avg /= 3;
 
-                        im(i, j, 0) = avg;
-                        im(i, j, 1) = avg;
-                        im(i, j, 2) = avg;
-                    }
-                }
-            } 
+void applyGrayscale(Image& im) {
+	for (int i = 0; i < im.width; ++i) {
+		for (int j = 0; j < im.height; ++j) {
+			unsigned int avg = 0;
+			for (int k = 0; k < 3; ++k) {
+				avg += im(i, j, k);
+			}
+			avg /= 3;
 
-            
-            void applyFlipVH(Image& image, bool horizontal) {
-				if (horizontal) {
-                for (int i = 0; i < image.width / 2; ++i) {
-					for (int j = 0; j < image.height; ++j) {
-						for (int k = 0; k < 3; ++k) {
-							swap(image(i, j, k), image(image.width - 1 - i, j, k));
-						}
-					}
+			im(i, j, 0) = avg;
+			im(i, j, 1) = avg;
+			im(i, j, 2) = avg;
+		}
+	}
+}
+
+
+void applyFlipVH(Image& image, bool horizontal) {
+	if (horizontal) {
+		for (int i = 0; i < image.width / 2; ++i) {
+			for (int j = 0; j < image.height; ++j) {
+				for (int k = 0; k < 3; ++k) {
+					swap(image(i, j, k), image(image.width - 1 - i, j, k));
 				}
 			}
-				else {
-					for (int i = 0; i < image.width; ++i) {
-						for (int j = 0; j < image.height / 2; ++j) {
-							for (int k = 0; k < 3; ++k) {
-								swap(image(i, j, k), image(i, image.height - 1 - j, k));
-							}
-                        }
-                    }
-                }
-            }
+		}
+	}
+	else {
+		for (int i = 0; i < image.width; ++i) {
+			for (int j = 0; j < image.height / 2; ++j) {
+				for (int k = 0; k < 3; ++k) {
+					swap(image(i, j, k), image(i, image.height - 1 - j, k));
+				}
+			}
+		}
+	}
+}
 
 
 void BlackAndWhiteFilter(Image& inout_image)
@@ -137,7 +138,7 @@ void ImageLiningFilter(Image& inout_image)
 		for (int j = 0; j < inout_image.height - 1; ++j) {
 
 			if (abs(inout_image(i, j, 0) - inout_image(i + 1, j, 0)) > 50 || abs(inout_image(i, j, 0) - inout_image(i, j + 1, 0)) > 50) {
-				
+
 				for (int k = 0; k < 3; ++k) {
 					new_image(i, j, k) = 0;
 				}
@@ -149,11 +150,11 @@ void ImageLiningFilter(Image& inout_image)
 
 
 void invertFilter(Image& img) {
-	
+
 	for (int i = 0; i < img.width; i++) {
-		
+
 		for (int j = 0; j < img.height; j++) {
-			
+
 			for (int k = 0; k < 3; k++) {
 				img(i, j, k) = 255 - img(i, j, k);
 
@@ -163,62 +164,34 @@ void invertFilter(Image& img) {
 
 	}
 }
-void brightness(Image& img, bool lighten) {
+void brightness(Image& img, bool lighten, float pre) {
+	float num = pre / 100.0f;
+	int B;
 	for (int i = 0; i < img.width; i++) {
 		for (int j = 0; j < img.height; j++) {
 			for (int k = 0; k < 3; k++) {
 				if (lighten)
 				{
-					img(i, j, k) = img(i, j, k) + (255 - img(i, j, k)) / 2;
+					B = img(i, j, k) + (255 - img(i, j, k)) * num;
+
+					if (B > 255) B = 255;
+
 				}
 				else
 				{
-					img(i, j, k) = img(i, j, k) / 2;
+					B = img(i, j, k) * (1.0F - num);
+					if (B < 0) B = 0;
+
+
 				}
+				img(i, j, k) = B;
 			}
 		}
 
 	}
 }
 
-/*void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, int borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
-	int newwidth = filename1.width + 2 * borderthickness;
-	int newheight = filename1.height + 2 * borderthickness;
-	int channel = filename1.channels;
 
-	Image framedimage(newwidth, newheight);
-	unsigned char framecolor[3] = { red, green, blue };
-	unsigned char framecolor2[3] = { red2, green2, blue2 };
-	int innerthickness = borderthickness / 3;
-	if (innerthickness < 3) innerthickness = 3;
-	for (int i = 0; i < newwidth; i++) {
-		for (int j = 0; j < newheight; j++) {
-			bool isborder = (i < borderthickness || i >= newwidth - borderthickness || j < borderthickness || j >= newheight - borderthickness);
-
-			for (int k = 0; k < channel; k++) {
-				if (isborder) {
-					if (borderstyle == 2) {
-						bool isinner = (i >= borderthickness - innerthickness && i < newwidth - borderthickness + innerthickness) && 
-							(j >= borderthickness - innerthickness && j < newheight - borderthickness + innerthickness);
-
-						if (isinner) {
-
-							framedimage(i, j, k) = framecolor2[min(k, 2)];
-						}
-						else {
-							framedimage(i, j, k) = framecolor[min(k, 2)];
-						}
-					}
-					else {
-						int ogi = i - borderthickness;
-						int ogj = j - borderthickness;
-						framedimage(i, j, k) = filename1(ogi, ogj, k);
-					}
-				}
-			}
-		}
-	filename1 = framedimage;
-}*/
 void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigned char green, unsigned char blue, char borderstyle, unsigned char red2 = 0, unsigned char green2 = 0, unsigned char blue2 = 0) {
 	int newwidth = filename1.width + 2 * borderthickness;
 	int newheight = filename1.height + 2 * borderthickness;
@@ -247,7 +220,7 @@ void addframe4(Image& filename1, int borderthickness, unsigned char red, unsigne
 							framedimage(i, j, k) = framecolor2[k % 3];
 						}
 						else {
-							framedimage(i, j, k) = framecolor[k % 3]; 
+							framedimage(i, j, k) = framecolor[k % 3];
 						}
 					}
 					else {
@@ -301,7 +274,7 @@ Image upload() {
 	string filename1;
 	int Filter;
 
-	cout << "Enter the ImageName.extinsion (.png , .bmp , .jpg , .jpeg , .tga ): ";
+	cout << "Enter the ImageName.extension (.png , .bmp , .jpg , .jpeg , .tga ): ";
 	while (true)
 	{
 		getline(cin, filename1);
@@ -332,17 +305,17 @@ void save(Image& inout_image) {
 
 		try {
 
-			if (choice != 'a' && choice != 'b' && choice != 'A' && choice != 'B') {
+			if (choice != 'a' && choice != 'b') {
 				throw invalid_argument("Invalid choice! Please choose 'a' or 'b'.");
 			}
 
-			if (choice == 'a' || choice == 'A') {
+			if (choice == 'a') {
 				inout_image.saveImage(currentName);
 				cout << "\nYour Image has Replaced the Original Successfully!\n";
 				system(("start " + currentName).c_str());
-				break; 
+				break;
 			}
-			else if (choice == 'b' || choice == 'B') {
+			else if (choice == 'b') {
 				cout << "Enter the NewImageName.extension (.png, .bmp, .jpg, .jpeg, .tga): ";
 				string newName;
 
@@ -375,10 +348,11 @@ void Menu() {
 	Image inout_image;
 	string Filter;
 	inout_image = upload();
+	Image Original = inout_image;
 	bool image_uploaded;
 	bool Exit = false;
 	bool Save = false;
-	bool filter_applied = false; 
+	bool filter_applied = false;
 
 	do
 	{
@@ -388,8 +362,8 @@ void Menu() {
 		cout << "Choose from filters below: \n";
 		cout << "1. Grayscale \n";
 		cout << "2. Black & White \n";
-		cout << "3. Invert image \n";
-		cout << "4. Border \n";
+		cout << "3. Invert \n";
+		cout << "4. Frame \n";
 		cout << "5. Flip \n";
 		cout << "7. Brightness \n";
 		cout << "8. Resize \n";
@@ -510,6 +484,7 @@ void Menu() {
 				{
 
 					char subchoice;
+					float pre;
 
 					cout << "\n=== Brightness Settings ===\n";
 
@@ -522,16 +497,23 @@ void Menu() {
 							if (subchoice != 'a' && subchoice != 'b') {
 								throw invalid_argument("Invalid choice! Please choose 'a' or 'b'.");
 							}
+							cout << "Enter brightness percentage (0-100): ";
+							cin >> pre;
+							cin.ignore();
+
+							if (pre < 0 || pre > 100) {
+								throw invalid_argument("Precentage must be between 0 & 100.");
+							}
 
 							if (subchoice == 'a')
 							{
-								brightness(inout_image, true);
+								brightness(inout_image, true, pre);
 								cout << "\n-> Your Image has been Lightened successfully!\n";
 								filter_applied = true;
 							}
 							else if (subchoice == 'b')
 							{
-								brightness(inout_image, false);
+								brightness(inout_image, false, pre);
 								cout << "\n-> Your Image has been Darkened successfully!\n";
 								filter_applied = true;
 							}
@@ -613,7 +595,7 @@ void Menu() {
 					filter_applied = true;
 				}
 				break;
-			
+
 			}
 			catch (const invalid_argument&)
 			{
@@ -629,6 +611,7 @@ void Menu() {
 		cout << "0.   ** Save current changes & Continue editing **\n";
 		cout << "0.1. ** Save Changes & Exit **\n";
 		cout << "0.2. ** Exit WITHOUT saving **\n";
+		cout << "0.3  ** Continue without saving **\n";
 		cout << "=====================================\n";
 
 		while (true)
@@ -639,16 +622,16 @@ void Menu() {
 
 			try
 			{
-				if (saveChoice != "0" && saveChoice != "0.1" && saveChoice != "0.2") {
+				if (saveChoice != "0" && saveChoice != "0.1" && saveChoice != "0.2" && saveChoice != "0.3") {
 					throw invalid_argument("Invalid option!");
 				}
 
 				if (saveChoice == "0")
 				{
-					save(inout_image); 
+					save(inout_image);
 					cout << "\n-> Your progress has been verified & saved successfully!\n";
 					cout << "-> Returning to main filter menu...\n";
-					break; 
+					break;
 				}
 				else if (saveChoice == "0.1")
 				{
@@ -663,14 +646,20 @@ void Menu() {
 					Exit = true;
 					break;
 				}
+				else if (saveChoice == "0.3") {
+					inout_image = Original;
+					cout << "\n-> The changes has been discard successfully!\n ";
+					cout << "-> Returning to main filter menu...\n";
+					break;
+
+				}
 			}
 			catch (const invalid_argument&)
 			{
 				cout << "Choice not found. Please try again: \n";
 			}
 		}
-	}
-	while (Exit == false);
+	} while (Exit == false);
 
 }
 
@@ -678,5 +667,5 @@ int main()
 {
 	Menu();
 	return 0;
-	
+
 }
