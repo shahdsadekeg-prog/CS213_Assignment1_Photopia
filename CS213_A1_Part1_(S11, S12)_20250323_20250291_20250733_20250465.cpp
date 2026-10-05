@@ -42,6 +42,7 @@ filter 10 Detect Image Edges
 #include <algorithm>
 #include "Image_Class.h"
 
+
 using namespace std;
 
 
@@ -263,6 +264,26 @@ void resize(Image& input, int newwidth, int newheight) {
 	}
 	input = resizedimg;
 }
+void crop(Image& inout_image, int x, int y, int w, int h) {
+	if (x + w > inout_image.width) {
+		w = inout_image.width - x;
+	}
+	if (y + h > inout_image.height) {
+		h = inout_image.height - y;
+	}
+	Image croppedImg(w, h);
+	for (int i = 0; i < w; i++) {
+		for (int j = 0; j < h; j++) {
+			for (int k = 0; k < inout_image.channels; k++) {
+				croppedImg(i, j, k) = inout_image(i + x, j + y, k);
+
+			}
+		}
+	}
+		inout_image = croppedImg;
+}
+
+
 
 
 
@@ -368,6 +389,7 @@ void Menu() {
 		cout << "7. Brightness \n";
 		cout << "8. Resize \n";
 		cout << "10. Lining \n";
+		cout << "11. crop \n";
 
 
 		if (filter_applied) {
@@ -394,7 +416,7 @@ void Menu() {
 				if (Filter != "0" && Filter != "0.1" && Filter != "0.2" &&
 					Filter != "1" && Filter != "2" && Filter != "3" &&
 					Filter != "4" && Filter != "5" && Filter != "7" &&
-					Filter != "8" && Filter != "10" && Filter != "+")
+					Filter != "8" && Filter != "10"&& Filter != "11" && Filter != "+")
 				{
 
 					throw invalid_argument("Invalid option! The input does not exist.");
@@ -602,6 +624,26 @@ void Menu() {
 				cout << "Choice not found.Please try again: " << '\n';
 			}
 		}
+		 if (Filter == "11") {
+			int x, y, w, h;
+			cout << "Enter starting point x and y:";
+			cin >> x >> y;
+			cout << "Enter crop dimensions w and h:";
+			cin >> w >> h;
+			try{
+				if (x < 0 || y < 0 || x >= inout_image.width || y >= inout_image.height || w <= 0 || h <= 0) {
+					throw invalid_argument( "Invalid starting point or dimensions ");
+				}
+			crop(inout_image, x, y, w, h);
+			cout << "\n-> image cropp filter has been applied successfully!\n";
+			filter_applied = true;
+			}
+			catch (const invalid_argument& ) 
+			{
+				cout << " Choice not found. please try again: " << '\n';
+			}
+		}
+
 		if (Filter == "+") continue;
 
 		string saveChoice;
@@ -611,7 +653,7 @@ void Menu() {
 		cout << "0.   ** Save current changes & Continue editing **\n";
 		cout << "0.1. ** Save Changes & Exit **\n";
 		cout << "0.2. ** Exit WITHOUT saving **\n";
-		cout << "0.3  ** Continue without saving **\n";
+		cout << "0.3.  ** Continue without saving **\n";
 		cout << "=====================================\n";
 
 		while (true)
