@@ -364,6 +364,27 @@ void save(Image& inout_image) {
 		}
 	}
 }
+void purpleFilter(Image& inout_image) {
+	for (int i = 0; i < inout_image.width; i++){
+		for (int j = 0; j < inout_image.height; j++){
+			int R = inout_image(i, j, 0);
+			int G = inout_image(i, j, 1);
+			int B = inout_image(i, j, 2);
+
+			int newR = std::clamp(static_cast<int>(R * 1.2), 0, 255);
+			int newG = std::clamp(static_cast<int>(G * 0.8), 0, 255);
+			int newB = std::clamp(static_cast<int>(B * 1.25), 0, 255);
+
+			inout_image(i, j, 0) = newR;
+			inout_image(i, j, 1) = newG;
+			inout_image(i, j, 2) = newB;
+
+
+
+		}
+
+	}
+}
 
 void Menu() {
 	Image inout_image;
@@ -390,6 +411,7 @@ void Menu() {
 		cout << "8. Resize \n";
 		cout << "10. Lining \n";
 		cout << "11. crop \n";
+		cout << "15. purpleFilter \n";
 
 
 		if (filter_applied) {
@@ -416,7 +438,7 @@ void Menu() {
 				if (Filter != "0" && Filter != "0.1" && Filter != "0.2" &&
 					Filter != "1" && Filter != "2" && Filter != "3" &&
 					Filter != "4" && Filter != "5" && Filter != "7" &&
-					Filter != "8" && Filter != "10"&& Filter != "11" && Filter != "+")
+					Filter != "8" && Filter != "10"&& Filter != "11" && Filter != "15" && Filter != "+")
 				{
 
 					throw invalid_argument("Invalid option! The input does not exist.");
@@ -635,7 +657,7 @@ void Menu() {
 					throw invalid_argument( "Invalid starting point or dimensions ");
 				}
 			crop(inout_image, x, y, w, h);
-			cout << "\n-> image cropp filter has been applied successfully!\n";
+			cout << "\n-> crop filter has been applied successfully!\n";
 			filter_applied = true;
 			}
 			catch (const invalid_argument& ) 
@@ -643,6 +665,12 @@ void Menu() {
 				cout << " Choice not found. please try again: " << '\n';
 			}
 		}
+		 if (Filter == "15")
+		 {
+			 purpleFilter(inout_image);
+				 cout << "\n-> purpleFilter has been applied successfully!\n";
+				 filter_applied = true;
+		 }
 
 		if (Filter == "+") continue;
 
